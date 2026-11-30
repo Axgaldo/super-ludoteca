@@ -165,12 +165,6 @@ export default function SettingsView() {
             )}
           </div>
         )}
-
-        <p className="text-xs text-muted">
-          Cómo funciona: la app llama al Cloudflare Worker (<code className="rounded bg-elev px-1 py-0.5">worker/</code>),
-          que guarda la API key como secret cifrado y la usa para hablar con Gemini. Solo los orígenes
-          permitidos pueden llamarlo y el Worker puede limitar peticiones por IP.
-        </p>
       </SectionCard>
 
       {/* Cuenta y datos */}
