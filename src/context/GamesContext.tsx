@@ -8,6 +8,7 @@ import {
 } from '../lib/repos'
 import { useAuth } from './AuthContext'
 import { describeFirestoreError, uid } from '../lib/utils'
+import { BGG_IMAGES } from '../data/catalog/images'
 import type { Game, GameDraft } from '../types'
 
 interface SaveOptions {
@@ -33,6 +34,21 @@ function sortGames(games: Game[]): Game[] {
   return [...games].sort((a, b) => a.title.localeCompare(b.title, 'es'))
 }
 
+/**
+ * Juegos guardados antes de v1.3 no tienen portada: se la añadimos en lectura
+ * desde el catálogo (sin escribir en Firestore) para que aparezcan igualmente.
+ */
+function withCatalogImages(game: Game): Game {
+  if ((game.image && game.imageWide) || !game.catalogId) return game
+  const images = BGG_IMAGES[game.catalogId]
+  if (!images) return game
+  return {
+    ...game,
+    image: game.image ?? images.image,
+    imageWide: game.imageWide ?? images.imageWide,
+  }
+}
+
 /** Lista de juegos según la sesión: Firestore (Google) o localStorage (invitado). */
 export function GamesProvider({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
@@ -53,7 +69,7 @@ export function GamesProvider({ children }: { children: ReactNode }) {
     const repo: GamesRepo = mode === 'cloud' && user ? createFirestoreRepo(user.uid) : createLocalRepo()
     const unsubscribe = repo.subscribe(
       (next) => {
-        setGames(sortGames(next))
+        setGames(sortGames(next.map(withCatalogImages)))
         setLoading(false)
         setError(null)
       },

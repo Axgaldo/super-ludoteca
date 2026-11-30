@@ -2,7 +2,7 @@
 
 **Super Ludoteca** es una PWA móvil en español: la herramienta *companion* para organizar tu colección de juegos de mesa y refrescar las reglas en la mesa en 3 minutos.
 
-- **Build desplegada:** https://axgaldo.github.io/super-ludoteca/ — versión actual: [v1.3.0](https://axgaldo.github.io/super-ludoteca/)
+- **Build desplegada:** https://axgaldo.github.io/super-ludoteca/ — versión actual: [v1.3.1](https://axgaldo.github.io/super-ludoteca/)
 - **Repositorio:** https://github.com/axgaldo/super-ludoteca
 
 ## Autoría (regla obligatoria)
