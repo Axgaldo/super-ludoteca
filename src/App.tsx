@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate, Outlet, createHashRouter, RouterProvider } from 'react-router-dom'
+import { Navigate, Outlet, createHashRouter, RouterProvider, useLocation } from 'react-router-dom'
 import { useAuth } from './context/AuthContext'
 import { asset } from './config/env'
 import { Header } from './components/Header'
@@ -25,6 +25,7 @@ function Splash() {
 /** Layout autenticado: cabecera + contenido + barra inferior + herramientas. */
 function RootLayout() {
   const { status } = useAuth()
+  const location = useLocation()
   const [toolsOpen, setToolsOpen] = useState(false)
 
   if (status === 'loading') return <Splash />
@@ -34,7 +35,8 @@ function RootLayout() {
     <div className="flex min-h-dvh flex-col">
       <Header />
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-40 pt-4 sm:px-6">
-        <Outlet />
+        {/* key por ruta: evita reutilizar formularios/fichas con estado viejo */}
+        <Outlet key={location.pathname} />
       </main>
       <BottomNav onOpenTools={() => setToolsOpen(true)} />
       <ToolsSheet open={toolsOpen} onClose={() => setToolsOpen(false)} />

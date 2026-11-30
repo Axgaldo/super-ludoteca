@@ -31,14 +31,28 @@ export function ProgressRing({ value, size = 40 }: { value: number; size?: numbe
   )
 }
 
-/** Checklist interactivo de preparación, persistente por juego. */
-export function SetupChecklist({ game, framed = true }: { game: Game; framed?: boolean }) {
-  const [checked, setChecked] = useLocalStorage<number[]>(`sl:check:${game.id}`, [])
+/** Checklist interactivo de preparación, persistente por juego (y expansiones). */
+export function SetupChecklist({
+  game,
+  items,
+  storageKey,
+  framed = true,
+}: {
+  game: Game
+  /** Lista ya resuelta (base + expansiones); si falta se usa la del juego */
+  items?: string[]
+  /** Clave de persistencia; por defecto sl:check:<id> */
+  storageKey?: string
+  framed?: boolean
+}) {
+  const list = items ?? game.setup
+  const key = storageKey ?? `sl:check:${game.id}`
+  const [checked, setChecked] = useLocalStorage<number[]>(key, [])
 
   const toggle = (index: number) =>
     setChecked((prev) => (prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]))
 
-  const progress = game.setup.length > 0 ? checked.length / game.setup.length : 0
+  const progress = list.length > 0 ? checked.length / list.length : 0
 
   return (
     <div className={cn('space-y-3', framed && 'rounded-2xl border border-line bg-card p-4')}>
@@ -48,7 +62,7 @@ export function SetupChecklist({ game, framed = true }: { game: Game; framed?: b
           <div>
             <p className="text-sm font-bold">Preparación</p>
             <p className="text-xs text-muted">
-              {checked.length}/{game.setup.length} pasos marcados
+              {checked.length}/{list.length} pasos marcados
             </p>
           </div>
         </div>
@@ -61,7 +75,7 @@ export function SetupChecklist({ game, framed = true }: { game: Game; framed?: b
       </div>
 
       <ul className="space-y-2">
-        {game.setup.map((item, index) => {
+        {list.map((item, index) => {
           const isOn = checked.includes(index)
           return (
             <li key={index}>

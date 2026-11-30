@@ -11,6 +11,34 @@ export const CLASICOS: CatalogEntry[] = [
     playersMax: 4,
     durationMin: 90,
     difficulty: 3,
+    expansions: [
+      {
+        id: '5-6-jugadores',
+        name: '5-6 jugadores',
+        description: 'Dos jugadores más con tablero ampliado y fase de construcción especial.',
+        playersMax: 6,
+        durationDeltaMin: 30,
+        setup: [
+          'Monta el tablero ampliado con los hexágonos, puertos y discos numerados extra de la expansión.',
+          'Añade los dos colores nuevos: cada jugador toma 15 carreteras, 5 pueblos y 4 ciudades.',
+          'Incluye las cartas de recurso y desarrollo adicionales.',
+        ],
+        turn: [
+          'Fase de construcción especial: tras CADA turno, todos los jugadores pueden construir antes de que empiece el siguiente (ediciones clásicas).',
+          'En la revisión de 2022 (catan.com) esta fase se sustituye por el turno de jugadores emparejados: usad las reglas de vuestra edición.',
+        ],
+        forgotten: [
+          {
+            title: 'Límite de 7 cartas',
+            text: 'Con 5-6 jugadores el límite de mano sigue siendo 7: al salir un 7 se descarta la mitad (redondeando hacia abajo).',
+          },
+          {
+            title: 'Orden inicial',
+            text: 'Colocación inicial en orden directo e inverso, como en el juego base, con los dos colores nuevos.',
+          },
+        ],
+      },
+    ],
     setup: [
       'Monta la isla con los hexágonos de terreno según el mapa del reglamento (o al azar) y rodea con agua y puertos.',
       'Coloca el disco numerado correspondiente en cada terreno que no sea desierto (siguiendo el patrón espiral).',

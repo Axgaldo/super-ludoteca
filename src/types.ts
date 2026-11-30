@@ -55,6 +55,30 @@ export interface ForgottenRule {
   text: string
 }
 
+/**
+ * Expansión o variante de un juego: amplía jugadores/duración y añade
+ * reglas que se mezclan con la ficha base cuando está activada.
+ */
+export interface GameExpansion {
+  id: string
+  name: string
+  description?: string
+  playersMin?: number
+  playersMax?: number
+  /** Minutos extra que añade a la duración estimada */
+  durationDeltaMin?: number
+  /** Pasos extra de preparación */
+  setup?: string[]
+  /** Reglas extra o alternativas del turno */
+  turn?: string[]
+  /** Sustituye la condición de fin de la partida base */
+  endCondition?: string
+  /** Reglas extra de puntuación */
+  scoring?: string[]
+  /** Aclaraciones extra */
+  forgotten?: ForgottenRule[]
+}
+
 /** Ficha de un juego de la ludoteca */
 export interface Game {
   id: string
@@ -70,6 +94,8 @@ export interface Game {
   difficulty: Difficulty
   /** Categorías / etiquetas (opcional por compatibilidad con fichas antiguas) */
   tags?: GameTag[]
+  /** Expansiones y variantes disponibles para este juego */
+  expansions?: GameExpansion[]
   /** Checklist de preparación */
   setup: string[]
   /** Pasos del turno de un jugador */

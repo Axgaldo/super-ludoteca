@@ -1,10 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useGames } from '../context/GamesContext'
 import { CATALOG, catalogToDraft, type CatalogGame } from '../data/catalog'
-import type { Difficulty, ForgottenRule, GameDraft } from '../types'
+import type { Difficulty, ForgottenRule, Game, GameDraft, GameExpansion } from '../types'
 import { DIFFICULTY_LABELS, GAME_TAGS, GAME_TAG_KEYS } from '../types'
-import { cn, formatDuration, formatPlayersShort } from '../lib/utils'
+import { cn, formatDuration, formatPlayersShort, uid } from '../lib/utils'
 import { Button, Chip, Field, inputClasses } from '../components/ui'
 import { IconCheck, IconPlus, IconSearch, IconX } from '../components/icons'
 
@@ -22,6 +22,7 @@ function emptyDraft(): GameDraft {
     durationMin: 30,
     difficulty: 3,
     tags: [],
+    expansions: [],
     setup: [''],
     turn: [''],
     endCondition: '',
@@ -146,6 +147,184 @@ function ForgottenListEditor({
   )
 }
 
+// ─── Editor de expansiones ─────────────────────────────────────────────
+
+function ExpansionCard({
+  exp,
+  index,
+  onPatch,
+  onRemove,
+}: {
+  exp: GameExpansion
+  index: number
+  onPatch: (patch: Partial<GameExpansion>) => void
+  onRemove: () => void
+}) {
+  const [open, setOpen] = useState(exp.name.trim().length === 0)
+
+  return (
+    <li className="rounded-xl border border-line bg-card">
+      <details
+        open={open}
+        onToggle={(e) => setOpen((e.currentTarget as HTMLDetailsElement).open)}
+      >
+        <summary className="flex cursor-pointer select-none items-center justify-between gap-2 px-3 py-3 text-sm font-bold">
+          <span>{exp.name.trim() || `Expansión ${index + 1}`}</span>
+          <span className="text-xs font-normal text-muted">editar</span>
+        </summary>
+
+        <div className="space-y-3 px-3 pb-3">
+          <div className="flex gap-2">
+            <input
+              value={exp.name}
+              onChange={(e) => onPatch({ name: e.target.value })}
+              placeholder="Nombre (ej.: 5-6 jugadores, Marineros)"
+              aria-label="Nombre de la expansión"
+              className={inputClasses}
+            />
+            <button
+              type="button"
+              onClick={onRemove}
+              aria-label="Quitar expansión"
+              className="rounded-full p-2 text-muted transition-colors hover:text-rose-500"
+            >
+              <IconX className="h-4 w-4" />
+            </button>
+          </div>
+
+          <input
+            value={exp.description ?? ''}
+            onChange={(e) => onPatch({ description: e.target.value })}
+            placeholder="Descripción breve (opcional)"
+            aria-label="Descripción de la expansión"
+            className={inputClasses}
+          />
+
+          <div className="grid grid-cols-3 gap-2">
+            <Field label="Jug. mín" htmlFor={`exp-${exp.id}-min`}>
+              <input
+                id={`exp-${exp.id}-min`}
+                type="number"
+                min={1}
+                max={20}
+                value={exp.playersMin ?? ''}
+                onChange={(e) =>
+                  onPatch({ playersMin: e.target.value ? Number(e.target.value) : undefined })
+                }
+                className={inputClasses}
+              />
+            </Field>
+            <Field label="Jug. máx" htmlFor={`exp-${exp.id}-max`}>
+              <input
+                id={`exp-${exp.id}-max`}
+                type="number"
+                min={1}
+                max={20}
+                value={exp.playersMax ?? ''}
+                onChange={(e) =>
+                  onPatch({ playersMax: e.target.value ? Number(e.target.value) : undefined })
+                }
+                className={inputClasses}
+              />
+            </Field>
+            <Field label="Min. extra" htmlFor={`exp-${exp.id}-dur`}>
+              <input
+                id={`exp-${exp.id}-dur`}
+                type="number"
+                min={0}
+                max={300}
+                value={exp.durationDeltaMin ?? ''}
+                onChange={(e) =>
+                  onPatch({ durationDeltaMin: e.target.value ? Number(e.target.value) : undefined })
+                }
+                className={inputClasses}
+              />
+            </Field>
+          </div>
+
+          <StringListEditor
+            label="Pasos extra de preparación"
+            items={exp.setup ?? []}
+            onChange={(setup) => onPatch({ setup })}
+            placeholder="Ej.: Monta el tablero ampliado"
+            addLabel="Añadir paso"
+          />
+
+          <StringListEditor
+            label="Reglas extra del turno"
+            items={exp.turn ?? []}
+            onChange={(turn) => onPatch({ turn })}
+            placeholder="Ej.: Fase de construcción especial"
+            addLabel="Añadir regla"
+          />
+
+          <ForgottenListEditor items={exp.forgotten ?? []} onChange={(forgotten) => onPatch({ forgotten })} />
+
+          <Field label="Fin de partida alternativo (opcional)" htmlFor={`exp-${exp.id}-end`}>
+            <textarea
+              id={`exp-${exp.id}-end`}
+              value={exp.endCondition ?? ''}
+              onChange={(e) => onPatch({ endCondition: e.target.value })}
+              placeholder="Solo si la expansión cambia la condición de fin"
+              rows={2}
+              className={textareaClasses}
+            />
+          </Field>
+        </div>
+      </details>
+    </li>
+  )
+}
+
+function ExpansionListEditor({
+  items,
+  onChange,
+}: {
+  items: GameExpansion[]
+  onChange: (items: GameExpansion[]) => void
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm font-bold">Expansiones y variantes</p>
+      <p className="text-xs text-muted">
+        Opciones del juego base (más jugadores, reglas extra…). En la ficha aparecen como chips que se
+        activan o desactivan.
+      </p>
+
+      {items.length === 0 && (
+        <p className="rounded-xl border border-dashed border-line bg-card p-3 text-xs text-muted">
+          Sin expansiones. Puedes añadir, por ejemplo, «5-6 jugadores» o «Marineros».
+        </p>
+      )}
+
+      <ul className="space-y-2">
+        {items.map((exp, index) => (
+          <ExpansionCard
+            key={exp.id}
+            exp={exp}
+            index={index}
+            onPatch={(patch) =>
+              onChange(items.map((item, i) => (i === index ? { ...item, ...patch } : item)))
+            }
+            onRemove={() => onChange(items.filter((_, i) => i !== index))}
+          />
+        ))}
+      </ul>
+
+      <button
+        type="button"
+        onClick={() =>
+          onChange([...items, { id: uid(), name: '', setup: [], turn: [], forgotten: [] }])
+        }
+        className="inline-flex items-center gap-1.5 text-sm font-bold text-accent"
+      >
+        <IconPlus className="h-4 w-4" />
+        Añadir expansión
+      </button>
+    </div>
+  )
+}
+
 // ─── Tarjeta del catálogo ───────────────────────────────────────────────
 
 function CatalogCard({
@@ -190,12 +369,38 @@ function CatalogCard({
 
 // ─── Vista ──────────────────────────────────────────────────────────────
 
+/** Copia editable de un juego (con sus expansiones y listas clonadas). */
+function draftFromGame(game: Game): GameDraft {
+  return {
+    title: game.title,
+    image: game.image,
+    imageWide: game.imageWide,
+    playersMin: game.playersMin,
+    playersMax: game.playersMax,
+    durationMin: game.durationMin,
+    difficulty: game.difficulty,
+    tags: game.tags ? [...game.tags] : [],
+    setup: [...game.setup],
+    turn: [...game.turn],
+    endCondition: game.endCondition,
+    scoring: [...game.scoring],
+    expansions: game.expansions?.map((exp) => ({
+      ...exp,
+      setup: exp.setup ? [...exp.setup] : undefined,
+      turn: exp.turn ? [...exp.turn] : undefined,
+      scoring: exp.scoring ? [...exp.scoring] : undefined,
+      forgotten: exp.forgotten ? exp.forgotten.map((f) => ({ ...f })) : undefined,
+    })),
+    forgotten: game.forgotten.map((f) => ({ ...f })),
+  }
+}
+
 /** Alta y edición de juegos: desde catálogo precargado o con formulario manual. */
 export default function GameFormView() {
   const { id } = useParams()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
-  const { games, saveGame } = useGames()
+  const { games, loading, saveGame } = useGames()
 
   const editing = id ? games.find((g) => g.id === id) : undefined
 
@@ -203,24 +408,17 @@ export default function GameFormView() {
     editing || searchParams.get('tab') === 'manual' ? 'manual' : 'catalogo',
   )
   const [draft, setDraft] = useState<GameDraft>(() =>
-    editing
-      ? {
-          title: editing.title,
-          image: editing.image,
-          imageWide: editing.imageWide,
-          playersMin: editing.playersMin,
-          playersMax: editing.playersMax,
-          durationMin: editing.durationMin,
-          difficulty: editing.difficulty,
-          tags: editing.tags ? [...editing.tags] : [],
-          setup: [...editing.setup],
-          turn: [...editing.turn],
-          endCondition: editing.endCondition,
-          scoring: [...editing.scoring],
-          forgotten: editing.forgotten.map((f) => ({ ...f })),
-        }
-      : emptyDraft(),
+    editing ? draftFromGame(editing) : emptyDraft(),
   )
+
+  // Si el formulario se monta antes de que lleguen los juegos, precarga al aparecer.
+  const initializedFor = useRef<string | null>(editing?.id ?? null)
+  useEffect(() => {
+    if (!editing || initializedFor.current === editing.id) return
+    initializedFor.current = editing.id
+    setDraft(draftFromGame(editing))
+    setTab('manual')
+  }, [editing])
   const [catalogQuery, setCatalogQuery] = useState('')
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
@@ -255,6 +453,16 @@ export default function GameFormView() {
     if (draft.setup.every((s) => !s.trim())) errs.push('Añade al menos un paso de preparación.')
     if (draft.turn.every((s) => !s.trim())) errs.push('Añade al menos un paso de la estructura del turno.')
     if (!draft.endCondition.trim()) errs.push('Describe la condición de fin de partida.')
+    for (const exp of draft.expansions ?? []) {
+      if (
+        exp.name.trim() &&
+        exp.playersMin !== undefined &&
+        exp.playersMax !== undefined &&
+        exp.playersMin > exp.playersMax
+      ) {
+        errs.push(`Expansión «${exp.name.trim()}»: el mínimo de jugadores no puede superar al máximo.`)
+      }
+    }
     return errs
   }
 
@@ -275,6 +483,20 @@ export default function GameFormView() {
       forgotten: draft.forgotten
         .map((f) => ({ title: f.title.trim(), text: f.text.trim() }))
         .filter((f) => f.title && f.text),
+      expansions: (draft.expansions ?? [])
+        .map((exp) => ({
+          ...exp,
+          name: exp.name.trim(),
+          description: exp.description?.trim() || undefined,
+          setup: (exp.setup ?? []).map((s) => s.trim()).filter(Boolean),
+          turn: (exp.turn ?? []).map((s) => s.trim()).filter(Boolean),
+          scoring: (exp.scoring ?? []).map((s) => s.trim()).filter(Boolean),
+          forgotten: (exp.forgotten ?? [])
+            .map((f) => ({ title: f.title.trim(), text: f.text.trim() }))
+            .filter((f) => f.title && f.text),
+          endCondition: exp.endCondition?.trim() || undefined,
+        }))
+        .filter((exp) => exp.name.trim().length > 0),
     }
     setSaving(true)
     setSaveError(null)
@@ -301,32 +523,40 @@ export default function GameFormView() {
         </p>
       </div>
 
-      {!editing && (
-        <div className="flex gap-1 rounded-2xl border border-line bg-card p-1">
-          <button
-            type="button"
-            onClick={() => setTab('catalogo')}
-            className={cn(
-              'min-h-10 flex-1 rounded-xl px-3 text-sm font-bold transition-colors',
-              tab === 'catalogo' ? 'bg-accent text-accent-ink' : 'text-muted hover:text-ink',
-            )}
-          >
-            Desde catálogo
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab('manual')}
-            className={cn(
-              'min-h-10 flex-1 rounded-xl px-3 text-sm font-bold transition-colors',
-              tab === 'manual' ? 'bg-accent text-accent-ink' : 'text-muted hover:text-ink',
-            )}
-          >
-            A mano
-          </button>
+      {id && loading && !editing ? (
+        <div className="space-y-3 rounded-2xl border border-line bg-card p-4">
+          <div className="h-10 w-full rounded-xl bg-elev shimmer" />
+          <div className="h-10 w-full rounded-xl bg-elev shimmer" />
+          <div className="h-24 w-full rounded-xl bg-elev shimmer" />
         </div>
-      )}
+      ) : (
+        <>
+          {!editing && (
+            <div className="flex gap-1 rounded-2xl border border-line bg-card p-1">
+              <button
+                type="button"
+                onClick={() => setTab('catalogo')}
+                className={cn(
+                  'min-h-10 flex-1 rounded-xl px-3 text-sm font-bold transition-colors',
+                  tab === 'catalogo' ? 'bg-accent text-accent-ink' : 'text-muted hover:text-ink',
+                )}
+              >
+                Desde catálogo
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab('manual')}
+                className={cn(
+                  'min-h-10 flex-1 rounded-xl px-3 text-sm font-bold transition-colors',
+                  tab === 'manual' ? 'bg-accent text-accent-ink' : 'text-muted hover:text-ink',
+                )}
+              >
+                A mano
+              </button>
+            </div>
+          )}
 
-      {tab === 'catalogo' && !editing ? (
+          {tab === 'catalogo' && !editing ? (
         <div className="space-y-3">
           <p className="text-sm text-muted">
             Toca «Añadir» en los juegos que tengas: se crean con su ficha de reglas completa
@@ -517,6 +747,11 @@ export default function GameFormView() {
 
           <ForgottenListEditor items={draft.forgotten} onChange={(forgotten) => patch({ forgotten })} />
 
+          <ExpansionListEditor
+            items={draft.expansions ?? []}
+            onChange={(expansions) => patch({ expansions })}
+          />
+
           {errors.length > 0 && (
             <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
               <p className="font-bold">Revisa estos detalles:</p>
@@ -538,6 +773,8 @@ export default function GameFormView() {
             </Link>
           </div>
         </form>
+      )}
+        </>
       )}
     </div>
   )

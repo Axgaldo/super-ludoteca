@@ -20,6 +20,8 @@ export interface GameSession {
   turns: number
   turnIndex: number
   players: SessionPlayer[]
+  /** Expansiones/variantes activas al iniciar la partida */
+  expansions?: string[]
   updatedAt: number
 }
 
@@ -56,7 +58,11 @@ export function saveActiveSession(session: GameSession | null): void {
   }
 }
 
-export function createSession(game: { id: string; title: string }, playerNames: string[]): GameSession {
+export function createSession(
+  game: { id: string; title: string },
+  playerNames: string[],
+  expansions: string[] = [],
+): GameSession {
   const now = Date.now()
   return {
     id: uidSafe(),
@@ -66,6 +72,7 @@ export function createSession(game: { id: string; title: string }, playerNames: 
     turns: 0,
     turnIndex: 0,
     players: playerNames.map((name) => ({ id: uidSafe(), name, score: 0 })),
+    expansions: expansions.length > 0 ? expansions : undefined,
     updatedAt: now,
   }
 }

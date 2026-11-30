@@ -1,7 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useGames } from '../context/GamesContext'
 import { loadActiveSession } from '../lib/session'
+import {
+  checklistStorageKey,
+  loadActiveExpansionIds,
+  resolveGame,
+  saveActiveExpansionIds,
+} from '../lib/expansions'
+import { haptic } from '../lib/haptics'
 import { DIFFICULTY_CLASSES, DIFFICULTY_LABELS, GAME_TAGS } from '../types'
 import { cn, coverGradient, formatDuration, formatPlayers, initials } from '../lib/utils'
 import { Button, ConfirmDialog } from '../components/ui'
@@ -36,7 +43,7 @@ const TABS: Array<{ key: TabKey; label: string; icon: typeof IconListChecks }> =
 export default function GameDetailView() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { games, removeGame } = useGames()
+  const { games, loading, removeGame } = useGames()
   const toast = useToast()
   const game = games.find((g) => g.id === id)
 
@@ -45,6 +52,21 @@ export default function GameDetailView() {
   const [deleting, setDeleting] = useState(false)
   const [heroFailed, setHeroFailed] = useState(false)
   const [startOpen, setStartOpen] = useState(false)
+  const [activeIds, setActiveIds] = useState<string[]>(() => (id ? loadActiveExpansionIds(id) : []))
+
+  useEffect(() => {
+    if (id) setActiveIds(loadActiveExpansionIds(id))
+  }, [id])
+
+  if (loading && !game) {
+    return (
+      <div className="space-y-4">
+        <div className="h-60 w-full rounded-3xl bg-elev shimmer" />
+        <div className="h-6 w-2/3 rounded-lg bg-elev shimmer" />
+        <div className="h-24 w-full rounded-2xl bg-elev shimmer" />
+      </div>
+    )
+  }
 
   if (!game) {
     return (
@@ -67,6 +89,17 @@ export default function GameDetailView() {
   const showImage = Boolean(heroImage) && !heroFailed
   const activeSession = loadActiveSession()
   const canResume = activeSession?.gameId === game.id
+  const resolved = resolveGame(game, activeIds)
+  const gameId = game.id
+
+  function toggleExpansion(expId: string) {
+    setActiveIds((prev) => {
+      const next = prev.includes(expId) ? prev.filter((x) => x !== expId) : [...prev, expId]
+      saveActiveExpansionIds(gameId, next)
+      return next
+    })
+    haptic(10)
+  }
 
   async function handleDelete() {
     if (!game) return
@@ -129,18 +162,18 @@ export default function GameDetailView() {
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-white/85">
               <span className="inline-flex items-center gap-1">
                 <IconUsers className="h-3.5 w-3.5" />
-                {formatPlayers(game)}
+                {formatPlayers({ playersMin: resolved.playersMin, playersMax: resolved.playersMax })}
               </span>
               <span className="inline-flex items-center gap-1">
                 <IconClock className="h-3.5 w-3.5" />
-                {formatDuration(game.durationMin)}
+                {formatDuration(resolved.durationMin)}
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Etiquetas + acciones */}
+      {/* Etiquetas + expansiones */}
       {game.tags && game.tags.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {game.tags.map((tag) => (
@@ -151,6 +184,36 @@ export default function GameDetailView() {
               {GAME_TAGS[tag].label}
             </span>
           ))}
+        </div>
+      )}
+
+      {game.expansions && game.expansions.length > 0 && (
+        <div className="space-y-1.5">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-muted">
+            Expansiones y variantes
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {game.expansions.map((exp) => {
+              const isActive = activeIds.includes(exp.id)
+              return (
+                <button
+                  key={exp.id}
+                  type="button"
+                  onClick={() => toggleExpansion(exp.id)}
+                  aria-pressed={isActive}
+                  title={exp.description}
+                  className={cn(
+                    'min-h-9 rounded-full border px-3 text-xs font-bold transition-colors',
+                    isActive
+                      ? 'border-accent bg-accent text-accent-ink'
+                      : 'border-line bg-card text-muted hover:text-ink',
+                  )}
+                >
+                  {exp.name}
+                </button>
+              )
+            })}
+          </div>
         </div>
       )}
 
@@ -199,11 +262,17 @@ export default function GameDetailView() {
 
       {/* Contenido de la pestaña */}
       <div className="fade-up" key={tab}>
-        {tab === 'setup' && <SetupChecklist game={game} />}
+        {tab === 'setup' && (
+          <SetupChecklist
+            game={game}
+            items={resolved.setup}
+            storageKey={checklistStorageKey(game.id, activeIds)}
+          />
+        )}
 
         {tab === 'turn' && (
           <ol className="space-y-2">
-            {game.turn.map((step, index) => (
+            {resolved.turn.map((step, index) => (
               <li key={index} className="flex gap-3 rounded-xl border border-line bg-card p-3">
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-extrabold text-accent-ink">
                   {index + 1}
@@ -218,11 +287,11 @@ export default function GameDetailView() {
           <div className="space-y-4">
             <div className="rounded-2xl border border-accent/40 bg-accent-softer p-4">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">Fin de la partida</p>
-              <p className="mt-1 font-semibold leading-snug">{game.endCondition}</p>
+              <p className="mt-1 font-semibold leading-snug">{resolved.endCondition}</p>
             </div>
             <div className="space-y-2">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">Cómo se suman los puntos</p>
-              {game.scoring.map((item, index) => (
+              {resolved.scoring.map((item, index) => (
                 <div key={index} className="flex items-start gap-3 rounded-xl border border-line bg-card p-3">
                   <IconTrophy className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
                   <span className="text-sm leading-relaxed">{item}</span>
@@ -234,12 +303,12 @@ export default function GameDetailView() {
 
         {tab === 'dudas' && (
           <div className="space-y-6">
-            {game.forgotten.length > 0 && (
+            {resolved.forgotten.length > 0 && (
               <section className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wide text-muted">
                   Reglas que siempre se olvidan
                 </p>
-                {game.forgotten.map((rule, index) => (
+                {resolved.forgotten.map((rule, index) => (
                   <div key={index} className="rounded-2xl border border-line bg-card p-4">
                     <p className="font-bold leading-tight">{rule.title}</p>
                     <p className="mt-1 text-sm leading-relaxed text-muted">{rule.text}</p>
@@ -252,7 +321,7 @@ export default function GameDetailView() {
                 <IconSparkles className="h-4 w-4 text-accent" />
                 Pregunta tus dudas a la IA
               </p>
-              <ChatPanel game={game} />
+              <ChatPanel game={game} expansions={resolved.active.map((exp) => exp.name)} />
             </section>
           </div>
         )}

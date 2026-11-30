@@ -198,6 +198,18 @@ export default function SessionView() {
           <p className="mt-1 text-xs font-semibold text-white/80">
             Ronda {round} · {players.length} jugadores
           </p>
+          {session.expansions && session.expansions.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {session.expansions.map((name) => (
+                <span
+                  key={name}
+                  className="rounded-full bg-black/35 px-2 py-0.5 text-[10px] font-bold text-white/90 backdrop-blur"
+                >
+                  {name}
+                </span>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

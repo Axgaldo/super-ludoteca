@@ -9,8 +9,8 @@ import { IconSend } from './icons'
 const PLAYER_CONTEXT_OPTIONS = [2, 3, 4, 5, 6, 7, 8]
 const HISTORY_LIMIT = 10
 
-/** Prompt del árbitro de reglas: conoce el juego, la ficha y la sesión. */
-function buildSystemPrompt(game: Game, players: number | null): string {
+/** Prompt del árbitro de reglas: conoce el juego, la ficha, la sesión y las expansiones activas. */
+function buildSystemPrompt(game: Game, players: number | null, expansions: string[] = []): string {
   return [
     'Eres el asistente de reglas de Super Ludoteca, una app española de apoyo para partidas de juegos de mesa.',
     'Responde SIEMPRE en español, de forma breve y directa (idealmente menos de 120 palabras), para resolver dudas EN MEDIO de una partida. Sin preámbulos ni cortesías.',
@@ -19,6 +19,7 @@ function buildSystemPrompt(game: Game, players: number | null): string {
     `Partida actual: el juego es «${game.title}»${
       players ? `, jugado por ${players} jugadores` : ' (número de jugadores sin definir)'
     }.`,
+    expansions.length > 0 ? `Expansiones activas: ${expansions.join(', ')}.` : '',
     'Ficha resumen del juego (datos guardados por el usuario):',
     `Preparación: ${game.setup.join(' | ')}`,
     `Estructura del turno: ${game.turn.join(' | ')}`,
@@ -46,7 +47,7 @@ function renderText(content: string) {
 }
 
 /** Chat de dudas con contexto de la sesión de juego (Gemini incluido en la build). */
-export function ChatPanel({ game }: { game: Game }) {
+export function ChatPanel({ game, expansions = [] }: { game: Game; expansions?: string[] }) {
   const [players, setPlayers] = useState<number | null>(null)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
@@ -67,7 +68,7 @@ export function ChatPanel({ game }: { game: Game }) {
     setBusy(true)
     setError(null)
     try {
-      const answer = await askAi(history.slice(-HISTORY_LIMIT), buildSystemPrompt(game, players))
+      const answer = await askAi(history.slice(-HISTORY_LIMIT), buildSystemPrompt(game, players, expansions))
       setMessages((m) => [...m, { role: 'assistant', content: answer }])
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error inesperado al hablar con la IA.')

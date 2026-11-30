@@ -1,13 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import type { Game } from '../types'
-import {
-  createSession,
-  loadActiveSession,
-  loadSavedNames,
-  saveActiveSession,
-  savePlayerNames,
-} from '../lib/session'
+import { createSession, loadActiveSession, loadSavedNames, saveActiveSession, savePlayerNames } from '../lib/session'
+import { loadActiveExpansionIds, resolveGame } from '../lib/expansions'
 import { haptic } from '../lib/haptics'
 import { Button, Modal } from './ui'
 import { useToast } from './Toast'
@@ -26,11 +21,13 @@ export function StartSessionDialog({
   const navigate = useNavigate()
   const toast = useToast()
   const existing = loadActiveSession()
+  const activeIds = loadActiveExpansionIds(game.id)
+  const resolved = resolveGame(game, activeIds)
 
   const [names, setNames] = useState<string[]>(() => {
     const saved = loadSavedNames()
     if (saved.length >= 2) return saved
-    const count = Math.min(6, Math.max(2, game.playersMin))
+    const count = Math.min(6, Math.max(2, resolved.playersMin))
     return Array.from({ length: count }, (_, index) => `Jugador ${index + 1}`)
   })
   const [newName, setNewName] = useState('')
@@ -46,7 +43,13 @@ export function StartSessionDialog({
     const clean = names.map((name) => name.trim()).filter(Boolean)
     if (clean.length < 2) return
     savePlayerNames(clean)
-    saveActiveSession(createSession({ id: game.id, title: game.title }, clean))
+    saveActiveSession(
+      createSession(
+        { id: game.id, title: game.title },
+        clean,
+        resolved.active.map((exp) => exp.name),
+      ),
+    )
     haptic(25)
     toast(`Partida de ${game.title} iniciada`, 'success')
     onClose()
@@ -65,6 +68,12 @@ export function StartSessionDialog({
           <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-muted">
             Tienes una partida en curso de «{existing.gameTitle}». Si empiezas esta, la anterior se
             descartará.
+          </p>
+        )}
+
+        {resolved.active.length > 0 && (
+          <p className="rounded-xl border border-accent/40 bg-accent-softer p-3 text-xs text-muted">
+            Se jugará con: <span className="font-bold text-ink">{resolved.active.map((exp) => exp.name).join(', ')}</span>
           </p>
         )}
 

@@ -113,6 +113,29 @@ export const NUEVOS: CatalogEntry[] = [
     playersMax: 4,
     durationMin: 45,
     difficulty: 2,
+    expansions: [
+      {
+        id: 'big-box',
+        name: 'Big Box (5-6 jugadores)',
+        description: 'Añade piezas y ratas para dos jugadores más y los módulos del Big Box.',
+        playersMax: 6,
+        durationDeltaMin: 15,
+        setup: [
+          'Usa las piezas y los tokens de rata del Big Box para los jugadores 5 y 6.',
+          'Reparte los personajes extra y sigue el reparto inicial de tu edición del Big Box.',
+        ],
+        turn: [
+          'Con 5-6 jugadores, la propagación de la peste usa los tokens de rata adicionales del Big Box.',
+          'Los módulos de expansión incluidos pueden cambiar las acciones de personaje: elegid cuáles jugáis antes de empezar.',
+        ],
+        forgotten: [
+          {
+            title: 'Reparto del Big Box',
+            text: 'El Big Box añade componentes para 5-6 jugadores y expansiones; revisad su reglamento para el reparto inicial.',
+          },
+        ],
+      },
+    ],
     setup: [
       'Monta el tablero de Europa y prepara los marcadores de las regiones.',
       'Cada jugador elige un personaje inicial y recibe sus cubos.',
@@ -205,33 +228,57 @@ export const NUEVOS: CatalogEntry[] = [
   {
     id: 'marvel-zombies',
     title: 'Marvel Zombies (Zombicide)',
-    description: 'Zombicide marvelita: héroes resistiendo la horda o zombis devorando el mundo.',
+    description: 'Zombicide marvelita en modo Héroes por defecto, con variante de 4 o 6 héroes y modo zombi.',
     playersMin: 1,
     playersMax: 6,
     durationMin: 90,
     difficulty: 4,
     setup: [
-      'Elegid modo: **Héroes (Heroes\' Resistance)** por defecto, o **Zombis**.',
+      'Por defecto se juega en modo Héroes (caja Heroes\' Resistance): cada jugador controla un superhéroe vivo.',
       'En modo Héroes jugad con 4 héroes; usad 6 solo con la variante ampliada.',
       'Montad la misión, el tablero y las zonas de aparición según el escenario.',
-      'Preparad los mazos de equipo, poderes y zombis; cada jugador toma su tablero.',
-      'Colocad héroes en la zona inicial (modo Héroes) o zombis jugadores en sus zonas (modo Zombis).',
+      'Preparad los mazos de equipo, poderes y enemigos; cada jugador toma su tablero.',
+      'Colocad los héroes en la zona inicial que indique la misión.',
     ],
     turn: [
-      'Modo Héroes: cada jugador activa a su héroe (mover, atacar, usar poderes) y después actúan los zombis.',
-      'Modo Zombis: cada jugador controla un zombi, devora héroes y gana poderes al subir de nivel.',
-      'En ambos modos: gestionad apariciones, ruido y los objetivos de la misión.',
+      'Modo Héroes: cada jugador activa a su héroe (mover, atacar, usar poderes) y después actúan los enemigos.',
+      'Gestionad apariciones, ruido y los objetivos de la misión.',
+      'Subid de nivel al eliminar enemigos para desbloquear poderes.',
     ],
-    endCondition: 'La partida termina al completar (o fallar) los objetivos de la misión según el modo.',
+    endCondition: 'La partida termina al completar (o fallar) los objetivos de la misión.',
     scoring: [
-      'Modo Héroes: cooperativo, ganáis o perdéis juntos.',
-      'Modo Zombis: competís por devorar más héroes y ganar poder.',
+      'Cooperativo: ganáis o perdéis juntos.',
     ],
     forgotten: [
-      { title: 'Elige el modo ANTES de montar', text: 'El modo (héroes o zombis) y el número de héroes (4 o 6) se deciden antes de preparar la misión.' },
-      { title: 'Heroes\' Resistance', text: 'Es la versión por defecto: los zombis los controla el juego con sus cartas de activación.' },
-      { title: 'Héroes caídos', text: 'Un héroe zombificado deja de ser aliado: cuidado con los personajes que caen.' },
-      { title: 'Mazos distintos', text: 'Héroes y zombis usan tableros y poderes diferentes: no mezcléis los mazos.' },
+      { title: '4 o 6 héroes', text: 'El número de héroes (4 o 6) se decide antes de montar la misión: no se cambia a mitad.' },
+      { title: 'Heroes\' Resistance', text: 'En modo Héroes los enemigos los controla el juego con sus cartas de activación.' },
+      { title: 'Héroes caídos', text: 'Un héroe derrotado complica la misión: protege al grupo y gestiona el ruido.' },
+      { title: 'Mazos distintos por modo', text: 'El modo héroes y el modo zombi usan tableros y poderes diferentes: no mezcléis los mazos.' },
+    ],
+    expansions: [
+      {
+        id: 'modo-zombis',
+        name: 'Modo Zombis',
+        description: 'Cambia de bando: controla héroes zombificados y devora para ganar poder.',
+        setup: [
+          'Cada jugador controla un héroe zombi y coloca su figura en la zona inicial de zombis.',
+          'Preparad los mazos de poderes de zombi; los héroes vivos y S.H.I.E.L.D. los controla el juego.',
+          'Los objetivos de la misión cambian a los del modo zombi de tu edición.',
+        ],
+        turn: [
+          'Modo Zombis: activa a tu zombi (mover, atacar, devorar) y después actúan los enemigos vivos.',
+          'Devorar peatones y eliminar enemigos te da poder y sube tu nivel de hambre: si no comes, el hambre te consume.',
+        ],
+        endCondition: 'La partida termina al completar los objetivos del modo zombi; si un héroe zombi es eliminado, se pierde la misión.',
+        scoring: [
+          'Cooperativo también en modo zombi: todos ganáis o perdéis juntos, pero competís por devorar más y subir de nivel.',
+        ],
+        forgotten: [
+          { title: 'Hambre', text: 'El hambre crece: si no devoras, tus poderes se vuelven contra ti. Alimenta a tu zombi cada ronda.' },
+          { title: 'Heroes zombificados', text: 'Los héroes vivos pueden convertirse en zombis: revisa las cartas de enemigo de tu edición.' },
+          { title: 'Modo distinto, tablero distinto', text: 'No mezcléis los mazos ni los tableros del modo héroes con los del modo zombi.' },
+        ],
+      },
     ],
   },
   // ─────────────────────────────────────────────────────────────────────
@@ -328,36 +375,6 @@ export const NUEVOS: CatalogEntry[] = [
       { title: 'La voz del rey', text: 'El narrador no vota: aplica las consecuencias y lleva la historia.' },
       { title: 'La balanza del poder', text: 'Importa aunque no puntúe directamente: puede cambiar el final de la campaña.' },
       { title: 'Registro', text: 'Llevad un registro de lo ocurrido: la campaña se juega en varias sesiones.' },
-    ],
-  },
-  // ─────────────────────────────────────────────────────────────────────
-  {
-    id: 'catan-5-6',
-    title: 'Catán: 5-6 Jugadores (Expansión)',
-    description: 'La expansión de 5-6 jugadores: tablero ampliado y fase de construcción especial.',
-    playersMin: 5,
-    playersMax: 6,
-    durationMin: 120,
-    difficulty: 3,
-    setup: [
-      'Monta el tablero de la expansión (más grande) con los puertos y discos numerados extra.',
-      'Cada jugador elige uno de los colores adicionales y toma sus piezas: 15 carreteras, 5 pueblos y 4 ciudades.',
-      'Incluye las cartas de desarrollo extra y la baraja ampliada.',
-      'Colocación inicial como en Catán: dos pueblos + carreteras por jugador, en orden directo e inverso.',
-    ],
-    turn: [
-      '1. Producir y comerciar igual que en Catán base.',
-      '2. Construir en tu turno (carreteras, pueblos, ciudades, cartas).',
-      '3. Fase de construcción especial (regla nueva): después de cada turno, todos los jugadores pueden construir antes de que empiece el siguiente.',
-    ],
-    endCondition: 'Como en Catán: gana quien llegue a 10 puntos de victoria en su turno.',
-    scoring: [
-      'Igual que Catán base: pueblos 1 PV, ciudades 2 PV, cartas de PV, ejército más grande y camino más largo.',
-    ],
-    forgotten: [
-      { title: 'Fase de construcción especial', text: 'Se hace tras CADA turno y todos pueden construir, no solo el jugador activo. En la revisión de 2022 (catan.com) se sustituye por el turno de jugadores emparejados: usad las reglas de vuestra edición.' },
-      { title: 'Límite de 7 cartas', text: 'El límite de mano sigue siendo 7: al salir un 7 se descarta la mitad (redondeando hacia abajo).' },
-      { title: 'Orden inicial', text: 'Con 5-6 jugadores, el jugador inicial y el orden de colocación se definen según el reglamento de la expansión.' },
     ],
   },
   // ─────────────────────────────────────────────────────────────────────
@@ -464,6 +481,32 @@ export const NUEVOS: CatalogEntry[] = [
     playersMax: 5,
     durationMin: 120,
     difficulty: 4,
+    expansions: [
+      {
+        id: 'preludio',
+        name: 'Preludio',
+        description: 'Fase inicial extra con preludios y proyectos que aceleran el arranque.',
+        durationDeltaMin: 15,
+        setup: [
+          'Reparte 4 cartas de preludio a cada jugador y conservad 2 (según el reglamento de Preludio).',
+          'Resolved la fase de preludios antes de la primera generación: cada preludio da recursos, producción o proyectos.',
+          'Cada jugador añade los proyectos iniciales extra que indique tu edición de Preludio.',
+        ],
+        turn: [
+          'Con Preludio, la partida empieza directamente en la primera generación, tras resolver los preludios.',
+        ],
+        forgotten: [
+          {
+            title: 'El preludio va antes',
+            text: 'La fase de preludios se juega ANTES de la primera generación: reparte, elige y resuelve; después empieza la ronda 1.',
+          },
+          {
+            title: 'Más rápido, no más fácil',
+            text: 'Preludio acelera el motor inicial de todos: la partida dura menos generaciones, así que cada decisión pesa más.',
+          },
+        ],
+      },
+    ],
     setup: [
       'Cada jugador elige una corporación y recibe cartas de proyecto iniciales (conserva las que puedas pagar según el reglamento).',
       'Coloca el tablero de Marte con los océanos y las escalas de oxígeno y temperatura.',
