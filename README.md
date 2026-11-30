@@ -4,7 +4,7 @@
 [![Estado en producción](https://img.shields.io/website?url=https%3A%2F%2Faxgaldo.github.io%2Fsuper-ludoteca%2F&label=producci%C3%B3n&up_message=online&down_message=offline)](https://axgaldo.github.io/super-ludoteca/)
 [![Versión](https://img.shields.io/github/package-json/v/axgaldo/super-ludoteca?label=versi%C3%B3n&color=f59e0b)](https://axgaldo.github.io/super-ludoteca/)
 
-**[v1.3.1](https://axgaldo.github.io/super-ludoteca/)** · App en línea: **https://axgaldo.github.io/super-ludoteca/**
+**[v1.4.0](https://axgaldo.github.io/super-ludoteca/)** · App en línea: **https://axgaldo.github.io/super-ludoteca/**
 
 PWA móvil en español pensada como *companion* para tus partidas de juegos de mesa: organiza tu colección, filtra por jugadores, tiempo o dificultad y refresca las reglas en la mesa en 3 minutos, con un cajón de herramientas para no salir nunca de la app.
 
@@ -14,7 +14,8 @@ Creada por [@axgaldo](https://github.com/axgaldo).
 
 - 📱 **PWA instalable** y optimizada para móvil, con modo oscuro por defecto (para no deslumbrar en la mesa) y modo claro opcional.
 - 🔐 **Sincroniza en la nube** con tu cuenta de Google (Firebase) o funciona **sin configurar nada** en Modo Invitado Local con 3 juegos de ejemplo (Catán, Small World y Decrypto).
-- 🗂️ **Mi Ludoteca:** buscador en tiempo real, filtros por nº de jugadores, duración, dificultad y **categoría**, y tarjetas con portada o degradado con iniciales.
+- 🎮 **Modo partida:** elige a los jugadores y lleva en una sola pantalla turnos, ronda, cronómetro, puntuación en vivo, dados rápidos y checklist, con la **pantalla siempre encendida**. Al terminar, la sesión se guarda (local y Firestore) lista para el futuro ranking ponderado.
+- 🗂️ **Mi Ludoteca:** buscador en tiempo real, filtros por nº de jugadores, duración, dificultad y **categoría**, y tarjetas con portada de BGG como protagonista o degradado con iniciales.
 - ⚡ **Ficha de refresco rápido (3 min)** por juego y 4 pestañas táctiles:
   1. **Preparación:** checklist interactivo que se marca en la mesa (con botón de reinicio).
   2. **Estructura del turno:** pasos numerados.
@@ -22,7 +23,8 @@ Creada por [@axgaldo](https://github.com/axgaldo).
   4. **Reglas olvidadas / Dudas:** las dudosas de siempre + **chat de IA con Gemini** que conoce el juego, sus reglas y el nº de jugadores de la sesión.
 - ➕ **Añadir juegos en segundos:** catálogo precargado con **44 juegos** (Catán, Carcassonne, Azul, Cascadia, Terraforming Mars, Marvel Zombies, Brass, HeroQuest…) o formulario manual para los tuyos. Editar y eliminar con doble confirmación.
 - 🏷️ **Categorías:** Party Game, Euro, Estrategia, Cooperativo, Temático, Familiar, Abstracto, Para 2, Campaña y Filler para filtrar y encontrar el juego perfecto para cada mesa.
-- 🧰 **Cajón de herramientas de mesa:** selector de jugador inicial con animación, dados D6/D10/D20 con historial, contador de puntos/vida por jugadores y calculadora rápida.
+- 🧰 **Cajón de herramientas de mesa:** desde la barra inferior: selector de jugador inicial con animación, dados D6/D10/D20 con historial, contador de puntos/vida por jugadores y calculadora rápida.
+- 🧭 **Navegación inferior tipo app** (Ludoteca · Mesa · Ajustes), ficha inmersiva con pestañas segmentadas y avisos flotantes.
 - 🎨 **Ajustes de apariencia:** acentos cálidos/fríos, tipo de letra redonda/clásica/serif.
 
 > Las portadas del catálogo se enlazan desde el CDN público de BoardGameGeek (`cf.geekdo-images.com`); si una imagen no carga, la tarjeta muestra el degradado con iniciales. Se pueden regenerar con `node scripts/fetch-bgg-images.mjs` (usa Wayback Machine porque la API XML de BGG exige registro).
@@ -126,4 +128,4 @@ Consulta el archivo [LICENSE](LICENSE).
 
 ---
 
-Hecho por [@axgaldo](https://github.com/axgaldo) · Versión [v1.3.1](https://axgaldo.github.io/super-ludoteca/)
+Hecho por [@axgaldo](https://github.com/axgaldo) · Versión [v1.4.0](https://axgaldo.github.io/super-ludoteca/)
