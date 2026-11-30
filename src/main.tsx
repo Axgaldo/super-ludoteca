@@ -6,6 +6,7 @@ import App from './App'
 import { SettingsProvider } from './context/SettingsContext'
 import { AuthProvider } from './context/AuthContext'
 import { GamesProvider } from './context/GamesContext'
+import { ToastProvider } from './components/Toast'
 
 // PWA: registra el service worker y actualiza en segundo plano
 registerSW({ immediate: true })
@@ -15,7 +16,9 @@ createRoot(document.getElementById('root')!).render(
     <SettingsProvider>
       <AuthProvider>
         <GamesProvider>
-          <App />
+          <ToastProvider>
+            <App />
+          </ToastProvider>
         </GamesProvider>
       </AuthProvider>
     </SettingsProvider>

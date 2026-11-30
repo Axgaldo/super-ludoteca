@@ -1,20 +1,21 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useGames } from '../context/GamesContext'
-import type { Game } from '../types'
+import { loadActiveSession } from '../lib/session'
 import { DIFFICULTY_CLASSES, DIFFICULTY_LABELS, GAME_TAGS } from '../types'
 import { cn, coverGradient, formatDuration, formatPlayers, initials } from '../lib/utils'
-import { useLocalStorage } from '../hooks/useLocalStorage'
 import { Button, ConfirmDialog } from '../components/ui'
 import { ChatPanel } from '../components/ChatPanel'
+import { SetupChecklist } from '../components/SetupChecklist'
+import { StartSessionDialog } from '../components/StartSessionDialog'
+import { useToast } from '../components/Toast'
 import {
   IconChat,
-  IconCheck,
   IconChevronLeft,
   IconClock,
   IconListChecks,
   IconPencil,
-  IconRotateCcw,
+  IconPlay,
   IconSparkles,
   IconTrophy,
   IconTrash,
@@ -31,71 +32,19 @@ const TABS: Array<{ key: TabKey; label: string; icon: typeof IconListChecks }> =
   { key: 'dudas', label: 'Dudas', icon: IconChat },
 ]
 
-/** Checklist interactivo de preparación: se marca en la mesa y persiste por juego. */
-function SetupChecklist({ game }: { game: Game }) {
-  const [checked, setChecked] = useLocalStorage<number[]>(`sl:check:${game.id}`, [])
-
-  const toggle = (index: number) =>
-    setChecked((prev) => (prev.includes(index) ? prev.filter((i) => i !== index) : [...prev, index]))
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm text-muted">
-          {checked.length}/{game.setup.length} pasos marcados
-        </p>
-        {checked.length > 0 && (
-          <Button size="sm" onClick={() => setChecked([])}>
-            <IconRotateCcw className="h-4 w-4" />
-            Reiniciar
-          </Button>
-        )}
-      </div>
-
-      <ul className="space-y-2">
-        {game.setup.map((item, index) => {
-          const isOn = checked.includes(index)
-          return (
-            <li key={index}>
-              <button
-                type="button"
-                onClick={() => toggle(index)}
-                aria-pressed={isOn}
-                className={cn(
-                  'flex w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors',
-                  isOn ? 'border-accent/50 bg-accent-softer' : 'border-line bg-card hover:bg-elev',
-                )}
-              >
-                <span
-                  className={cn(
-                    'mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border-2 transition-colors',
-                    isOn ? 'border-accent bg-accent text-accent-ink' : 'border-line',
-                  )}
-                >
-                  {isOn && <IconCheck className="h-4 w-4" />}
-                </span>
-                <span className={cn('text-sm leading-snug', isOn && 'text-muted line-through')}>{item}</span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}
-
-/** Ficha de refresco rápido en 3 minutos, organizada en pestañas táctiles. */
+/** Ficha de refresco rápido con cabecera inmersiva y pestañas táctiles. */
 export default function GameDetailView() {
   const { id } = useParams()
   const navigate = useNavigate()
   const { games, removeGame } = useGames()
+  const toast = useToast()
   const game = games.find((g) => g.id === id)
 
   const [tab, setTab] = useState<TabKey>('setup')
   const [confirm, setConfirm] = useState<0 | 1 | 2>(0)
   const [deleting, setDeleting] = useState(false)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
   const [heroFailed, setHeroFailed] = useState(false)
+  const [startOpen, setStartOpen] = useState(false)
 
   if (!game) {
     return (
@@ -114,105 +63,120 @@ export default function GameDetailView() {
     )
   }
 
-  const showImage = Boolean(game.imageWide ?? game.image) && !heroFailed
+  const heroImage = game.imageWide ?? game.image
+  const showImage = Boolean(heroImage) && !heroFailed
+  const activeSession = loadActiveSession()
+  const canResume = activeSession?.gameId === game.id
 
   async function handleDelete() {
     if (!game) return
     setDeleting(true)
-    setDeleteError(null)
     try {
       await removeGame(game.id)
+      toast('Juego eliminado de tu ludoteca', 'success')
       navigate('/')
     } catch (err) {
       console.error(err)
       setDeleting(false)
-      setDeleteError(err instanceof Error ? err.message : 'No se pudo eliminar el juego. Inténtalo otra vez.')
+      setConfirm(0)
+      toast(err instanceof Error ? err.message : 'No se pudo eliminar el juego', 'error')
     }
   }
 
   return (
     <div className="space-y-4">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1 text-sm font-bold text-muted transition-colors hover:text-ink"
-      >
-        <IconChevronLeft className="h-4 w-4" />
-        Mi Ludoteca
-      </Link>
+      {/* Cabecera inmersiva */}
+      <div className="relative overflow-hidden rounded-3xl border border-line">
+        <div className={cn('relative h-60 w-full', !showImage && coverGradient(game.title))}>
+          {showImage ? (
+            <img
+              src={heroImage}
+              alt=""
+              className="h-full w-full object-cover"
+              referrerPolicy="no-referrer"
+              onError={() => setHeroFailed(true)}
+            />
+          ) : (
+            <span className="absolute inset-0 flex items-center justify-center text-6xl font-extrabold tracking-wider text-white/90 drop-shadow-md">
+              {initials(game.title)}
+            </span>
+          )}
 
-      {/* Portada */}
-      <div className={cn('relative h-40 overflow-hidden rounded-2xl', !showImage && coverGradient(game.title))}>
-        {showImage ? (
-          <img
-            src={game.imageWide ?? game.image}
-            alt=""
-            className="h-full w-full object-cover"
-            referrerPolicy="no-referrer"
-            onError={() => setHeroFailed(true)}
+          <div
+            className="absolute inset-0 bg-linear-to-t from-black/90 via-black/40 to-black/10"
+            aria-hidden="true"
           />
-        ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-6xl font-extrabold tracking-wider text-white/90 drop-shadow-md">
-            {initials(game.title)}
-          </span>
-        )}
-        <span className="absolute bottom-2 right-2 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur">
-          Refresco rápido · 3 min
-        </span>
-      </div>
 
-      {/* Título y metadatos */}
-      <div className="space-y-3">
-        <h1 className="text-2xl font-extrabold leading-tight tracking-tight">{game.title}</h1>
+          <Link
+            to="/"
+            className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-3 py-1.5 text-xs font-bold text-white backdrop-blur transition-colors hover:bg-black/60"
+          >
+            <IconChevronLeft className="h-4 w-4" />
+            Ludoteca
+          </Link>
 
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1">
-            <IconUsers className="h-4 w-4" />
-            {formatPlayers(game)}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-card px-2.5 py-1">
-            <IconClock className="h-4 w-4" />
-            {formatDuration(game.durationMin)}
-          </span>
           <span
             className={cn(
-              'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-bold',
+              'absolute right-3 top-3 rounded-full border px-2.5 py-1 text-[11px] font-bold backdrop-blur',
               DIFFICULTY_CLASSES[game.difficulty],
             )}
           >
             {DIFFICULTY_LABELS[game.difficulty]}
           </span>
-        </div>
 
-        {game.tags && game.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {game.tags.map((tag) => (
-              <span
-                key={tag}
-                className={cn('rounded-full border px-2 py-0.5 text-[11px] font-bold', GAME_TAGS[tag].classes)}
-              >
-                {GAME_TAGS[tag].label}
+          <div className="absolute inset-x-0 bottom-0 p-4">
+            <h1 className="text-2xl font-extrabold leading-tight text-white drop-shadow">{game.title}</h1>
+            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-white/85">
+              <span className="inline-flex items-center gap-1">
+                <IconUsers className="h-3.5 w-3.5" />
+                {formatPlayers(game)}
               </span>
-            ))}
+              <span className="inline-flex items-center gap-1">
+                <IconClock className="h-3.5 w-3.5" />
+                {formatDuration(game.durationMin)}
+              </span>
+            </div>
           </div>
-        )}
-
-        <div className="flex flex-wrap gap-2">
-          <Link to={`/editar/${game.id}`}>
-            <Button size="sm">
-              <IconPencil className="h-4 w-4" />
-              Editar
-            </Button>
-          </Link>
-          <Button size="sm" variant="danger" onClick={() => setConfirm(1)}>
-            <IconTrash className="h-4 w-4" />
-            Eliminar
-          </Button>
         </div>
       </div>
 
-      {/* Pestañas grandes, fáciles de tocar con el pulgar */}
-      <nav className="sticky top-14 z-30 -mx-4 mt-2 border-b border-line bg-app/90 px-4 backdrop-blur sm:-mx-6 sm:px-6">
-        <div className="grid grid-cols-4">
+      {/* Etiquetas + acciones */}
+      {game.tags && game.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {game.tags.map((tag) => (
+            <span
+              key={tag}
+              className={cn('rounded-full border px-2 py-0.5 text-[11px] font-bold', GAME_TAGS[tag].classes)}
+            >
+              {GAME_TAGS[tag].label}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="primary"
+          onClick={() => (canResume ? navigate('/partida') : setStartOpen(true))}
+        >
+          <IconPlay className="h-4 w-4" />
+          {canResume ? 'Continuar partida' : 'Jugar'}
+        </Button>
+        <Link to={`/editar/${game.id}`}>
+          <Button>
+            <IconPencil className="h-4 w-4" />
+            Editar
+          </Button>
+        </Link>
+        <Button variant="danger" onClick={() => setConfirm(1)}>
+          <IconTrash className="h-4 w-4" />
+          Eliminar
+        </Button>
+      </div>
+
+      {/* Pestañas segmentadas */}
+      <nav className="sticky top-14 z-30 -mx-4 bg-app/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="flex gap-1 rounded-2xl border border-line bg-card/90 p-1">
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -220,15 +184,14 @@ export default function GameDetailView() {
               onClick={() => setTab(t.key)}
               aria-current={tab === t.key}
               className={cn(
-                'relative flex min-h-14 flex-col items-center justify-center gap-1 text-[11px] font-bold transition-colors sm:text-sm',
-                tab === t.key ? 'text-accent' : 'text-muted hover:text-ink',
+                'flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 text-[10px] font-bold transition-colors sm:text-xs',
+                tab === t.key
+                  ? 'bg-accent text-accent-ink shadow-sm'
+                  : 'text-muted hover:text-ink',
               )}
             >
-              <t.icon className="h-5 w-5" />
+              <t.icon className="h-4 w-4" />
               {t.label}
-              {tab === t.key && (
-                <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-accent" aria-hidden="true" />
-              )}
             </button>
           ))}
         </div>
@@ -312,10 +275,11 @@ export default function GameDetailView() {
         confirmLabel="Sí, eliminar definitivamente"
         danger
         busy={deleting}
-        onConfirm={handleDelete}
+        onConfirm={() => void handleDelete()}
         onClose={() => setConfirm(0)}
       />
-      {deleteError && <p className="text-center text-sm text-rose-500">{deleteError}</p>}
+
+      <StartSessionDialog open={startOpen} onClose={() => setStartOpen(false)} game={game} />
     </div>
   )
 }

@@ -4,9 +4,11 @@ import { useGames } from '../context/GamesContext'
 import type { Difficulty, GameTag } from '../types'
 import { DIFFICULTY_LABELS, GAME_TAGS, GAME_TAG_KEYS } from '../types'
 import { cn } from '../lib/utils'
+import { loadActiveSession } from '../lib/session'
 import { GameCard } from '../components/GameCard'
+import { EmptyState } from '../components/EmptyState'
 import { Button, Chip } from '../components/ui'
-import { IconPlus, IconSearch, IconSliders, IconX } from '../components/icons'
+import { IconPlay, IconPlus, IconSearch, IconSliders, IconX } from '../components/icons'
 
 type DurationFilter = 'corto' | 'medio' | 'largo' | 'maraton'
 
@@ -36,6 +38,8 @@ export default function LibraryView() {
   const [showFilters, setShowFilters] = useState(false)
   const [filters, setFilters] = useState<Filters>(NO_FILTERS)
 
+  const activeSession = loadActiveSession()
+
   const activeFilterCount =
     (filters.players !== null ? 1 : 0) +
     (filters.duration !== null ? 1 : 0) +
@@ -58,23 +62,53 @@ export default function LibraryView() {
 
   return (
     <div className="space-y-4">
-      <div>
-        <h1 className="text-2xl font-extrabold tracking-tight">Mi Ludoteca</h1>
-        <p className="text-sm text-muted">
-          {loading
-            ? 'Cargando…'
-            : `${games.length} ${games.length === 1 ? 'juego' : 'juegos'}${
-                mode === 'local' ? ' · modo invitado' : ''
-              }`}
-        </p>
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight">Mi Ludoteca</h1>
+          <p className="text-sm text-muted">
+            {loading
+              ? 'Cargando…'
+              : `${games.length} ${games.length === 1 ? 'juego' : 'juegos'}${
+                  mode === 'local' ? ' · modo invitado' : ''
+                }`}
+          </p>
+        </div>
+        <Link
+          to="/nuevo"
+          className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-sm font-bold text-ink hover:border-accent/50"
+        >
+          <IconPlus className="h-4 w-4 text-accent" />
+          Añadir
+        </Link>
       </div>
 
-          {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
-              <p className="font-bold">Problema al sincronizar con Firestore</p>
-              <p className="mt-0.5">{error}</p>
-            </div>
-          )}
+      {/* Partida en curso */}
+      {activeSession && (
+        <div className="flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent-softer p-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink">
+            <IconPlay className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-bold">Partida en curso: {activeSession.gameTitle}</p>
+            <p className="text-xs text-muted">
+              {activeSession.players.length} jugadores ·{' '}
+              {Math.max(0, Math.floor((Date.now() - activeSession.startedAt) / 60000))} min
+            </p>
+          </div>
+          <Link to="/partida">
+            <Button size="sm" variant="primary">
+              Continuar
+            </Button>
+          </Link>
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-400">
+          <p className="font-bold">Problema al sincronizar con Firestore</p>
+          <p className="mt-0.5">{error}</p>
+        </div>
+      )}
 
       {/* Buscador + botón de filtros */}
       <div className="flex gap-2">
@@ -201,8 +235,8 @@ export default function LibraryView() {
       {loading ? (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="animate-pulse overflow-hidden rounded-2xl border border-line bg-card">
-              <div className="aspect-[4/5] bg-elev" />
+            <div key={i} className="overflow-hidden rounded-2xl border border-line bg-card">
+              <div className="aspect-[3/4] bg-elev shimmer" />
               <div className="space-y-2 p-3">
                 <div className="h-4 w-3/4 rounded bg-elev" />
                 <div className="h-3 w-1/2 rounded bg-elev" />
@@ -216,34 +250,29 @@ export default function LibraryView() {
             <GameCard key={game.id} game={game} />
           ))}
         </div>
+      ) : games.length === 0 ? (
+        <EmptyState
+          title="Tu ludoteca está vacía"
+          description="Añade juegos desde el catálogo precargado (44 fichas) o crea uno a mano."
+        >
+          <Link to="/nuevo">
+            <Button variant="primary">Añadir tu primer juego</Button>
+          </Link>
+        </EmptyState>
       ) : (
-        <div className="rounded-2xl border border-dashed border-line bg-card p-8 text-center">
-          {games.length === 0 ? (
-            <>
-              <p className="font-bold">Tu ludoteca está vacía</p>
-              <p className="mt-1 text-sm text-muted">
-                Añade juegos desde el catálogo precargado o crea uno a mano.
-              </p>
-              <div className="mt-4 flex justify-center">
-                <Link to="/nuevo">
-                  <Button variant="primary">Añadir tu primer juego</Button>
-                </Link>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="font-bold">Ningún juego coincide</p>
-              <p className="mt-1 text-sm text-muted">Prueba con otra búsqueda o quita filtros.</p>
-            </>
-          )}
-        </div>
+        <EmptyState
+          title="Ningún juego coincide"
+          description="Prueba con otra búsqueda o quita algunos filtros."
+        >
+          <Button onClick={() => { setFilters(NO_FILTERS); setQuery('') }}>Quitar filtros</Button>
+        </EmptyState>
       )}
 
-      {/* Botón flotante: añadir juego */}
+      {/* Botón flotante: añadir juego (por encima de la barra inferior) */}
       <Link
         to="/nuevo"
         aria-label="Añadir juego"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 font-extrabold text-accent-ink shadow-lg transition-transform hover:brightness-90 active:scale-95"
+        className="fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-5 font-extrabold text-accent-ink shadow-lg transition-transform hover:brightness-90 active:scale-95"
       >
         <IconPlus className="h-5 w-5" />
         Añadir juego

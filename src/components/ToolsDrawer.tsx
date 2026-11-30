@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocalStorage } from '../hooks/useLocalStorage'
 import { cn, uid } from '../lib/utils'
+import { haptic } from '../lib/haptics'
 import { Button, Chip, Modal } from './ui'
 import {
   IconCalculator,
@@ -23,23 +24,12 @@ const TOOLS: Array<{ key: ToolKey; label: string; icon: typeof IconCrown }> = [
   { key: 'calc', label: 'Calc.', icon: IconCalculator },
 ]
 
-/** Botón flotante + cajón de herramientas de mesa. */
-export function ToolsFab() {
-  const [open, setOpen] = useState(false)
+/** Hoja de herramientas de mesa (se abre desde la barra inferior). */
+export function ToolsSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tool, setTool] = useState<ToolKey>('dados')
 
   return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label="Abrir herramientas de mesa"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] left-4 z-40 flex h-14 w-14 items-center justify-center rounded-full border border-line bg-elev shadow-lg transition-transform hover:scale-105 active:scale-95"
-      >
-        <IconDices className="h-6 w-6 text-accent" />
-      </button>
-
-      <Modal open={open} onClose={() => setOpen(false)} title="Herramientas de mesa">
+    <Modal open={open} onClose={onClose} title="Herramientas de mesa">
         <div className="grid grid-cols-4 gap-1 rounded-2xl border border-line bg-card p-1">
           {TOOLS.map((t) => (
             <button
@@ -64,7 +54,6 @@ export function ToolsFab() {
           {tool === 'calc' && <CalcTool />}
         </div>
       </Modal>
-    </>
   )
 }
 
@@ -109,6 +98,7 @@ function FirstPlayerTool() {
       setDisplay(winner)
       setResult(winner)
       setSpinning(false)
+      haptic([18, 40, 30])
     }, 1400)
   }
 
@@ -237,6 +227,7 @@ function DiceTool() {
       setValue(final)
       setRolling(false)
       setHistory((h) => [{ die, value: final }, ...h].slice(0, 10))
+      haptic(15)
     }, 650)
   }
 
