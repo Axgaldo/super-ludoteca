@@ -5,8 +5,8 @@ import { CATALOG, catalogToDraft, type CatalogGame } from '../data/catalog'
 import type { Difficulty, ForgottenRule, Game, GameDraft, GameExpansion } from '../types'
 import { DIFFICULTY_LABELS, GAME_TAGS, GAME_TAG_KEYS } from '../types'
 import { cn, formatDuration, formatPlayersShort, uid } from '../lib/utils'
-import { Button, Chip, Field, inputClasses } from '../components/ui'
-import { IconCheck, IconPlus, IconSearch, IconX } from '../components/icons'
+import { Button, Chip, ConfirmDialog, Field, inputClasses } from '../components/ui'
+import { IconCheck, IconPlus, IconRefresh, IconSearch, IconX } from '../components/icons'
 
 type FormTab = 'catalogo' | 'manual'
 
@@ -383,6 +383,7 @@ function draftFromGame(game: Game): GameDraft {
     setup: [...game.setup],
     turn: [...game.turn],
     endCondition: game.endCondition,
+    anytime: game.anytime,
     scoring: [...game.scoring],
     expansions: game.expansions?.map((exp) => ({
       ...exp,
@@ -423,8 +424,13 @@ export default function GameFormView() {
   const [saving, setSaving] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [confirmRefresh, setConfirmRefresh] = useState(false)
 
   const patch = (p: Partial<GameDraft>) => setDraft((d) => ({ ...d, ...p }))
+
+  const catalogSource = editing?.catalogId
+    ? CATALOG.find((c) => c.id === editing.catalogId)
+    : undefined
 
   const catalogVisible = useMemo(() => {
     const q = catalogQuery.trim().toLowerCase()
@@ -479,6 +485,7 @@ export default function GameFormView() {
       setup: draft.setup.map((s) => s.trim()).filter(Boolean),
       turn: draft.turn.map((s) => s.trim()).filter(Boolean),
       endCondition: draft.endCondition.trim(),
+      anytime: draft.anytime?.trim() || undefined,
       scoring: draft.scoring.map((s) => s.trim()).filter(Boolean),
       forgotten: draft.forgotten
         .map((f) => ({ title: f.title.trim(), text: f.text.trim() }))
@@ -522,6 +529,18 @@ export default function GameFormView() {
             : 'Desde el catálogo en un toque, o a mano si el juego es menos conocido.'}
         </p>
       </div>
+
+      {catalogSource && (
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-card p-3">
+          <p className="min-w-0 flex-1 text-xs text-muted">
+            Esta ficha viene del catálogo. Puedes recuperar la versión más reciente de sus reglas.
+          </p>
+          <Button size="sm" onClick={() => setConfirmRefresh(true)}>
+            <IconRefresh className="h-4 w-4" />
+            Actualizar ficha
+          </Button>
+        </div>
+      )}
 
       {id && loading && !editing ? (
         <div className="space-y-3 rounded-2xl border border-line bg-card p-4">
@@ -737,6 +756,21 @@ export default function GameFormView() {
             />
           </Field>
 
+          <Field
+            label="Habilidades fuera del turno (opcional)"
+            htmlFor="anytime"
+            hint="Se muestra como aviso en la ficha y durante la partida: poderes que actúan en cualquier momento, reacciones, bloqueos…"
+          >
+            <textarea
+              id="anytime"
+              value={draft.anytime ?? ''}
+              onChange={(e) => patch({ anytime: e.target.value })}
+              placeholder="Ej.: Las cartas de personaje pueden usarse en cualquier momento, incluso fuera de tu turno."
+              rows={2}
+              className={textareaClasses}
+            />
+          </Field>
+
           <StringListEditor
             label="Cómo se suman los puntos"
             items={draft.scoring}
@@ -776,6 +810,21 @@ export default function GameFormView() {
       )}
         </>
       )}
+
+      <ConfirmDialog
+        open={confirmRefresh}
+        title="¿Restaurar la ficha del catálogo?"
+        description="Se reemplazarán los datos actuales por la versión más reciente del catálogo. Tus cambios manuales en las reglas se perderán, pero podrás revisarlos antes de guardar."
+        confirmLabel="Restaurar"
+        onConfirm={() => {
+          if (catalogSource) {
+            setDraft(catalogToDraft(catalogSource))
+            setTab('manual')
+          }
+          setConfirmRefresh(false)
+        }}
+        onClose={() => setConfirmRefresh(false)}
+      />
     </div>
   )
 }

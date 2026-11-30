@@ -96,6 +96,8 @@ export interface Game {
   tags?: GameTag[]
   /** Expansiones y variantes disponibles para este juego */
   expansions?: GameExpansion[]
+  /** Reglas transversales: habilidades que pueden usarse fuera del turno */
+  anytime?: string
   /** Checklist de preparación */
   setup: string[]
   /** Pasos del turno de un jugador */

@@ -21,6 +21,7 @@ import {
   IconDices,
   IconPlay,
   IconPlus,
+  IconSparkles,
   IconTrash,
 } from '../components/icons'
 
@@ -227,6 +228,17 @@ export default function SessionView() {
           Siguiente
         </Button>
       </div>
+
+      {/* Habilidades fuera de turno */}
+      {game?.anytime && (
+        <div className="flex items-start gap-2 rounded-2xl border border-accent/40 bg-accent-softer px-3 py-2.5">
+          <IconSparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <p className="text-xs leading-relaxed">
+            <span className="font-bold">Pueden pasar en cualquier momento: </span>
+            {game.anytime}
+          </p>
+        </div>
+      )}
 
       {/* Puntuación en vivo */}
       <section className="space-y-3 rounded-2xl border border-line bg-card p-4">

@@ -2,7 +2,7 @@
 
 **Super Ludoteca** es una PWA móvil en español: la herramienta *companion* para organizar tu colección de juegos de mesa y refrescar las reglas en la mesa en 3 minutos.
 
-- **Build desplegada:** https://axgaldo.github.io/super-ludoteca/ — versión actual: [v1.5.0](https://axgaldo.github.io/super-ludoteca/)
+- **Build desplegada:** https://axgaldo.github.io/super-ludoteca/ — versión actual: [v1.5.1](https://axgaldo.github.io/super-ludoteca/)
 - **Repositorio:** https://github.com/axgaldo/super-ludoteca
 
 ## Autoría (regla obligatoria)
@@ -67,9 +67,9 @@ src/
 │   └── useWakeLock.ts       # pantalla encendida durante la partida
 ├── data/
 │   ├── catalog/
-│   │   ├── index.ts         # CATALOG (44 juegos), etiquetas por juego y helpers
+│   │   ├── index.ts         # CATALOG (43 juegos), etiquetas por juego y helpers
 │   │   ├── clasicos.ts      # 22 fichas clásicas
-│   │   ├── nuevos.ts        # 22 fichas de la ampliación v1.1.0
+│   │   ├── nuevos.ts        # 21 fichas de la ampliación v1.1.0
 │   │   ├── images.ts        # portadas de BGG: image (tarjeta) e imageWide (cabecera)
 │   │   └── types.ts         # tipos del catálogo
 │   └── demoGames.ts         # los 3 juegos del modo invitado
@@ -127,20 +127,20 @@ src/
 - El README empieza con tres badges: estado de la última build (workflow `deploy.yml`), estado del despliegue en producción (shields.io `website`) y versión (shields.io lee `package.json`, así que se actualiza sola al subir versión).
 - Despliegue: push a `main` → GitHub Actions → GitHub Pages. Requisito único en el repo: *Settings → Pages → Source: GitHub Actions*.
 
-## Auditoría de dependencias (estado conocido, v1.5.0)
+## Auditoría de dependencias (estado conocido, v1.5.1)
 
 `npm audit` reporta avisos **sin parche disponible dentro de los rangos actuales**; NO ejecutes `npm audit fix --force` (revierte Firebase a 9.x). Estado aceptado:
 
 - `@grpc/grpc-js` / `@firebase/firestore` / `firebase` (high): transitivas del SDK oficial de Firebase; los avisos afectan a usos de gRPC en servidor, no a una app de navegador. Se resuelven cuando Google publique las versiones corregidas.
 - `sharp`, `workbox-build`, `glob`, `minimatch` (moderate/high): solo se usan en build/ desarrollo (generación de iconos, workbox), no llegan al bundle de producción.
 
-## Mapa de funcionalidades (v1.5.0)
+## Mapa de funcionalidades (v1.5.1)
 
 1. **Login:** Google (`signInWithPopup`) o *Modo Invitado Local* si no hay Firebase. Aviso discreto si falta config.
 2. **Mi Ludoteca:** búsqueda en tiempo real, filtros (jugadores / duración / dificultad / categoría), tarjetas con portada protagonista, banner de partida en curso, botón «+ Añadir juego».
-3. **Ficha de refresco rápido** en 4 pestañas segmentadas: Preparación (checklist con anillo de progreso), Turno, Fin y Puntuación, Reglas Olvidadas/Dudas (aclaraciones + chat de Gemini). Cabecera inmersiva, chips de expansiones, botón Jugar y editar/eliminar con doble confirmación.
+3. **Ficha de refresco rápido** en 4 pestañas segmentadas: Preparación (checklist con anillo de progreso), Turno (pasos numerados y concretos), Fin y Puntuación, Reglas Olvidadas/Dudas (aclaraciones + chat de Gemini). Cabecera inmersiva, chips de expansiones, botón Jugar y editar/eliminar con doble confirmación. Si el juego tiene poderes que actúan fuera del turno, se muestra un aviso destacado con el campo `anytime`; desde «Editar» se puede restaurar la ficha original del catálogo.
 4. **Expansiones por juego:** modelo `GameExpansion` embebido (jugadores, duración extra, reglas extra y fin alternativo). Chips activables por dispositivo (`sl:expansions:<id>`), ficha resuelta en runtime, contexto para la IA y registro en la sesión.
-5. **Alta de juegos:** catálogo precargado de **43 fichas** con portadas de BGG y expansiones (Catán 5-6, Rattus Big Box, Preludio, modo Zombis de Marvel), o formulario manual con editor de expansiones; etiquetas por juego.
+5. **Alta de juegos:** catálogo precargado de **43 fichas** revisadas (turno completo y aviso de habilidades fuera de turno) con portadas de BGG y expansiones (Catán 5-6, Rattus Big Box, Preludio, modo Zombis de Marvel), o formulario manual con editor de expansiones y campo `anytime`; etiquetas por juego.
 6. **Modo partida:** jugadores, turno actual y ronda, cronómetro, puntuación en vivo (±1/5/10), dados rápidos, checklist y Wake Lock. Al terminar se archiva la sesión (con sus expansiones) en el historial local y `users/{uid}/sessions`.
 7. **Barra inferior** (Ludoteca · Mesa · Ajustes) con hoja de herramientas: jugador inicial, dados D6/D10/D20, contador de puntos/vida y calculadora.
 8. **Ajustes:** modo oscuro/claro, acento (cálido/frío…), fuente, estado del proxy del asistente, cuenta, acerca de.

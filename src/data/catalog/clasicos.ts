@@ -98,9 +98,9 @@ export const CLASICOS: CatalogEntry[] = [
     ],
     forgotten: [
       { title: 'Feature ocupada', text: 'No puedes poner seguidor en una carretera, ciudad o campo que ya tenga alguno (tuyo o de otro). Debe estar libre.' },
-      { title: 'Empates en features compartidas', text: 'Si dos seguidores acaban en la misma ciudad/carretera al conectarla, ambos puntúan al completarse (no hay mayoría: puntúa cada jugador con al menos 1 seguidor).' },
+      { title: 'Empates en features compartidas', text: 'Si dos o más jugadores empatan en el número máximo de seguidores de una ciudad o carretera, todos los empatados puntúan la feature completa.' },
       { title: 'Solo en la loseta nueva', text: 'El seguidor debe ir en la loseta que acabas de colocar, y solo 1 por turno.' },
-      { title: 'Loslita imposible', text: 'Si demuestras que tu loseta no encaja en ningún lugar, descártala y roba otra.' },
+      { title: 'Loseta imposible', text: 'Si demuestras que tu loseta no encaja en ningún lugar, descártala y roba otra.' },
       { title: 'Los escudos', text: 'Cada escudo vale lo mismo que su loseta: 2 PV en ciudad completa, 1 PV al final.' },
     ],
   },
@@ -226,8 +226,8 @@ export const CLASICOS: CatalogEntry[] = [
       'Coloca el marcador de turnos según el número de jugadores (la partida tiene un nº fijo de turnos: 8 a dos jugadores, 10 a 3-4, 11 a cinco).',
     ],
     turn: [
-      '1. (Opcional) Declina tu raza activa: se queda quieta en el tablero siguiendo puntuando, boca abajo.',
-      '2. Si no tienes raza activa, elige una combinación nueva (pagando saltos si aplica) y coloca sus fichas en regiones del borde.',
+      '1. Al inicio del turno, si quieres, declina tu raza activa: se queda en el tablero y sigue puntuando, pero ya no conquista.',
+      '2. Elige una combinación nueva si no tienes raza activa o acabas de declinar (pagando saltos si aplica) y coloca sus fichas en regiones del borde.',
       '3. Conquista: paga en fichas cada región (normalmente 2 fichas + defensas extra, p. ej. montañas +1); si te quedas sin fichas, puedes hacer una única conquista final con el dado de refuerzos.',
       '4. Repliegue: retira fichas dejando 1 por región y prepara tu turno siguiente.',
       'Al final de tu turno, cobra 1 PV por cada región que controles (activa + declinada), más bonus de raza/poder.',
@@ -466,7 +466,8 @@ export const CLASICOS: CatalogEntry[] = [
       '1. Elige en secreto 1 carta de tu mano y ponla boca abajo delante de ti.',
       '2. Todos revelan a la vez.',
       '3. Pasa tu mano RESTANTE al jugador de la IZQUIERDA y repite.',
-      'Se juegan 3 rondas; al final de cada una se puntúa y se recogen las cartas jugadas.',
+      '4. Cuando se acaban las cartas de la mano, termina la ronda: puntuad lo jugado y repartid de nuevo.',
+      'Se juegan 3 rondas; los puddings se guardan y se puntúan solo al final de la partida.',
     ],
     endCondition: 'La partida acaba tras puntuar la 3ª ronda (incluidos los puddings).',
     scoring: [
@@ -480,7 +481,7 @@ export const CLASICOS: CatalogEntry[] = [
       { title: 'Wasabi', text: 'Solo multiplica (×2) el nigiri que colocas JUSTO DESPUÉS de jugarlo. Un wasabi solo no vale nada.' },
       { title: 'Puddings', text: 'Se guardan entre rondas y se puntúan una sola vez al final: mayoría +6, última posición -6 (empates a la mayoría: todos +6).' },
       { title: 'Makis', text: 'Cuentan los ICONOS de maki impresos, no las cartas. Empate a mayoría: todos los empatados +6 y el siguiente +3.' },
-      { title: 'Palillos', text: 'Si ya tienes palillos boca arriba, en tu turno puedes decir «¡Sushi Go!», jugar 2 cartas de tu mano y descartar los palillos.' },
+      { title: 'Palillos', text: 'Si tienes palillos boca arriba, en tu turno puedes jugar 2 cartas de tu mano (en vez de 1); los palillos se quedan delante de ti y puedes reutilizarlos.' },
     ],
   },
   // ─────────────────────────────────────────────────────────────────────
@@ -499,7 +500,7 @@ export const CLASICOS: CatalogEntry[] = [
       'Coloca el mazo de la corte en el centro como reserva de intercambio.',
     ],
     turn: [
-      '1. Toma una acción: Ingreso (+1), Ayuda extranjera (+2, el Duque puede bloquearla), Impuestos (+3, como Duque), Robo (+2 a un rival, como Capitán), Intercambio (como Embajador), Asesinato (7 monedas, la Condesa puede bloquearlo) o Golpe de estado (7 monedas, imbloqueable).',
+      '1. Toma una acción: Ingreso (+1), Ayuda extranjera (+2, el Duque puede bloquearla), Impuestos (+3, como Duque), Robo (+2 a un rival, como Capitán), Intercambio (como Embajador), Asesinato (7 monedas, la Condesa puede bloquearlo) o Golpe de estado (7 monedas, inbloqueable).',
       '2. Los demás pueden BLOQUEAR (afirmando tener el personaje adecuado) o DESAFIAR tu acción o bloqueo.',
       '3. Resuelve desafíos: quien mienta revela y pierde 1 influencia; quien decía la verdad baraja su carta y roba otra igual, y el retador pierde 1 influencia.',
     ],
@@ -507,6 +508,8 @@ export const CLASICOS: CatalogEntry[] = [
     scoring: [
       'No hay puntuación: solo la supervivencia. Pierdes al revelar tus 2 influencias.',
     ],
+    anytime:
+      'Bloqueos y desafíos pueden ocurrir en cualquier momento, incluso en el turno de otro jugador. Resuelve la cadena de reacciones antes de seguir.',
     forgotten: [
       { title: 'Desafíos', text: 'Puedes desafiar CUALQUIER afirmación (acción o bloqueo). Si te retan y mentías: revelas 1 influencia. Si decías verdad: el retador revela y tú barajas esa carta y robas otra igual (¡no conservas la misma física!).' },
       { title: 'Golpe obligatorio con 10+', text: 'Al empezar tu turno con 10 o más monedas, DEBES dar un golpe de estado (7 monedas, elimina 1 influencia sin posibilidad de bloqueo ni desafío).' },
@@ -544,10 +547,12 @@ export const CLASICOS: CatalogEntry[] = [
       'Comida almacenada bajo las cartas: 1 PV cada una; cartas bajo el ala (tucked): 1 PV cada una.',
       'Cartas de bonificación (1 por jugador al inicio) + objetivos de ronda ya puntuados.',
     ],
+    anytime:
+      'Los poderes rosas se activan durante el turno de CUALQUIER jugador (o entre turnos) cuando se cumple su condición; no esperes a tu turno para resolverlos.',
     forgotten: [
       { title: 'Cubos y coste de huevos', text: 'El primer uso de cada fila es gratis; el 2º cuesta 1 huevo (impreso en la casilla), el 3º 2… Los cubos se retiran solo al final de la ronda.' },
       { title: 'Poderes marrones', text: 'Se activan SOLO al usar esa fila y solo las aves situadas a la izquierda del cubo que acabas de colocar, de izquierda a derecha.' },
-      { title: 'Poderes rosas (una vez)', text: 'Los poderes rosas se activan una sola vez cuando se cumple su condición (cuando otra ave se juega, al robar, etc.), no en cada turno.' },
+      { title: 'Poderes rosas', text: 'Se activan en el turno de otros jugadores cuando se cumple su condición, como máximo una vez entre tus turnos; no se gastan para toda la partida.' },
       { title: 'Bandeja de aves', text: 'Siempre que la bandeja quede con menos de 3 aves, se rellena hasta 3 desde el mazo (nunca desde el descarte).' },
       { title: 'Comedero', text: 'Si no quedan dados en el comedero, se vuelven a tirar los 5 antes de que nadie coja comida.' },
     ],
@@ -569,17 +574,22 @@ export const CLASICOS: CatalogEntry[] = [
       'La preparación se resuelve en orden de facción (Gatos → Eyrie → Alianza → Vagabundo); después se juega en el sentido de las agujas del reloj.',
     ],
     turn: [
-      'Cada facción tiene su propio turno, pero todas comparten la estructura: Amanecer (Birdsong), Día (Daylight), Atardecer (Evening) y Noche (Night).',
-      'Los Gatos construyen y fabrican con madera; los Eyrie programan decrets (¡y si no pueden cumplir, se revuelven!); la Alianza conspira y propaga simpatía; el Vagabundo recorre el bosque ayudando.',
-      'Batallas: atacante y defensor tiran 1 dado cada uno (los dados se leen en la fila de batalla del tablero); el que saque más elimina piezas rivales según el valor impreso y puntúa PV.',
+      'Cada facción tiene su propio turno, pero todas comparten tres fases: Amanecer, Día y Atardecer.',
+      '1. Amanecer (Birdsong): resuelve la preparación de tu facción (reclutar, refrescar cartas, colocar piezas).',
+      '2. Día (Daylight): ejecuta tus acciones principales (mover, batallar, construir, fabricar, conspirar…) según tu tablero.',
+      '3. Atardecer (Evening): roba cartas, puntúa y haz el mantenimiento que indique tu facción.',
+      'Cada facción juega y puntúa de forma distinta: los Gatos construyen, los Eyrie cumplen su decreto, la Alianza extiende simpatía y el Vagabundo explora y ayuda. Leed vuestro tablero antes de empezar.',
+      'Batallas: atacante y defensor tiran 1 dado cada uno; el mayor valor gana y elimina piezas según la tabla de batalla. Empate: no pasa nada.',
     ],
     endCondition: 'Gana el primero que llegue a 30 PV (o quien cumpla una carta de dominación si se usan).',
     scoring: [
       'PV por batallas ganadas: según las piezas enemigas eliminadas (edificios y tokens valen su PV impreso; guerreros no puntúan).',
       'Cada facción puntúa además por su propio motor: gatos por edificios, eyrie por decrets, alianza por simpatía, vagabundo por objetos y favores.',
     ],
+    anytime:
+      'Las cartas de emboscada se juegan cuando te atacan, aunque no sea tu turno. Algunos efectos de facción también reaccionan en el turno de otro jugador: lee tu tablero.',
     forgotten: [
-      { title: 'Cada facción es un juego distinto', text: 'Antes de empezar, que cada jugador lea su tablero: los 4 turnos son tan distintos que no hay «regla general» más allá de las 4 fases.' },
+      { title: 'Cada facción es un juego distinto', text: 'Antes de empezar, que cada jugador lea su tablero: los 4 turnos son tan distintos que no hay «regla general» más allá de las 3 fases.' },
       { title: 'Las batallas', text: 'Ambos tiran un dado: el mayor valor gana, pero el daño se limita a lo impreso (máx. eliminar según el dado y la pieza). Empate: no ocurre nada.' },
       { title: 'Regla del golpe de mano (rule moves)', text: 'Los movimientos se hacen por claros conectados por caminos; no se puede cruzar claros con piezas enemigas salvo reglas de dominio.' },
       { title: 'Eyrie: el decreto', text: 'Los Eyrie AÑADEN cartas a su decree cada turno y deben cumplir todo lo programado. Si algo es imposible, se revuelven: pierden piezas y PV. Planifica siempre.' },
@@ -647,7 +657,7 @@ export const CLASICOS: CatalogEntry[] = [
     ],
     forgotten: [
       { title: 'No mires tus cartas', text: 'Tus cartas miran hacia los demás y así debe quedarse: si se te caen y las ves, la honestidad manda declararlo.' },
-      { title: 'Información verdadera y completa', text: 'Si dices «rojas», debes señalar TODAS las cartas rojas de esa mano; si dices «doses», todas los doses. Nunca puedes mentir ni omitir.' },
+      { title: 'Información verdadera y completa', text: 'Si dices «rojas», debes señalar TODAS las cartas rojas de esa mano; si dices «doses», todos los doses. Nunca puedes mentir ni omitir.' },
       { title: 'Descartar recarga', text: 'El descarte es la única forma de recuperar fichas de reloj: es un recurso, no un fracaso.' },
       { title: '3 mechas = fin', text: 'El tercer fallo termina la partida inmediatamente con la puntuación actual.' },
     ],
@@ -761,7 +771,7 @@ export const CLASICOS: CatalogEntry[] = [
       'Quita del mazo todos los Exploding Kittens y todas las cartas de Desactivación.',
       'Reparte 1 Desactivación y 4 cartas al azar a cada jugador (5 en mano).',
       'Baraja el resto de Desactivaciones dentro del mazo.',
-      'Mete en el mazo tantos Exploding Kittens como jugadores haya y baraja de nuevo.',
+      'Mete en el mazo tantos Exploding Kittens como jugadores haya menos uno (así siempre queda un superviviente posible) y baraja de nuevo.',
       'Decide quién empieza (por ejemplo, quien tenga un gato en casa).',
     ],
     turn: [
@@ -774,6 +784,8 @@ export const CLASICOS: CatalogEntry[] = [
     scoring: [
       'No hay puntuación: solo supervivencia.',
     ],
+    anytime:
+      'Las cartas «Nope» pueden jugarse en cualquier momento para cancelar una acción, incluso fuera de tu turno y encadenadas entre sí (un Nope puede responder a otro Nope).',
     forgotten: [
       { title: 'Jugar cartas es gratis', text: 'Puedes jugar TODAS las cartas que quieras antes de robar. ROBAR es lo que termina tu turno (salvo con Saltar o Atacar).' },
       { title: 'Nope', text: 'Casi cualquier acción se puede bloquear con un Nope, incluso un Nope a otro Nope (¡Yep!). No se puede nopear una Desactivación ni un kitten ya revelado.' },

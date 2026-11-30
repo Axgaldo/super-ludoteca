@@ -20,6 +20,7 @@ function buildSystemPrompt(game: Game, players: number | null, expansions: strin
       players ? `, jugado por ${players} jugadores` : ' (número de jugadores sin definir)'
     }.`,
     expansions.length > 0 ? `Expansiones activas: ${expansions.join(', ')}.` : '',
+    game.anytime ? `Reglas transversales (pueden ocurrir fuera del turno): ${game.anytime}` : '',
     'Ficha resumen del juego (datos guardados por el usuario):',
     `Preparación: ${game.setup.join(' | ')}`,
     `Estructura del turno: ${game.turn.join(' | ')}`,

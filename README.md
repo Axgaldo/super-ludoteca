@@ -4,7 +4,7 @@
 [![Estado en producción](https://img.shields.io/website?url=https%3A%2F%2Faxgaldo.github.io%2Fsuper-ludoteca%2F&label=producci%C3%B3n&up_message=online&down_message=offline)](https://axgaldo.github.io/super-ludoteca/)
 [![Versión](https://img.shields.io/github/package-json/v/axgaldo/super-ludoteca?label=versi%C3%B3n&color=f59e0b)](https://axgaldo.github.io/super-ludoteca/)
 
-**[v1.5.0](https://axgaldo.github.io/super-ludoteca/)** · App en línea: **https://axgaldo.github.io/super-ludoteca/**
+**[v1.5.1](https://axgaldo.github.io/super-ludoteca/)** · App en línea: **https://axgaldo.github.io/super-ludoteca/**
 
 PWA móvil en español pensada como *companion* para tus partidas de juegos de mesa: organiza tu colección, filtra por jugadores, tiempo o dificultad y refresca las reglas en la mesa en 3 minutos, con un cajón de herramientas para no salir nunca de la app.
 
@@ -18,9 +18,10 @@ Creada por [@axgaldo](https://github.com/axgaldo).
 - 🗂️ **Mi Ludoteca:** buscador en tiempo real, filtros por nº de jugadores, duración, dificultad y **categoría**, y tarjetas con portada de BGG como protagonista o degradado con iniciales.
 - ⚡ **Ficha de refresco rápido (3 min)** por juego y 4 pestañas táctiles:
   1. **Preparación:** checklist interactivo que se marca en la mesa (con botón de reinicio).
-  2. **Estructura del turno:** pasos numerados.
+  2. **Estructura del turno:** pasos numerados y concretos (quién actúa, en qué orden y qué se resuelve).
   3. **Fin y puntuación:** condición de final y cómo se suman los puntos.
   4. **Reglas olvidadas / Dudas:** las dudosas de siempre + **chat de IA con Gemini** que conoce el juego, sus reglas y el nº de jugadores de la sesión.
+- 🔔 **Habilidades fuera de turno:** los juegos con poderes que se activan en cualquier momento (personajes de Feed the Kraken, «Nope» de Exploding Kittens, bloqueos de Coup, poderes rosas de Wingspan…) muestran un aviso fijo en la ficha y durante la partida, además de un campo opcional en el formulario.
 - ➕ **Añadir juegos en segundos:** catálogo precargado con **43 juegos** (Catán, Carcassonne, Azul, Cascadia, Terraforming Mars, Marvel Zombies, Brass, HeroQuest…) o formulario manual. Editar y eliminar con doble confirmación.
 - 🧩 **Expansiones como opciones del juego base:** activa chips en la ficha (5-6 jugadores de Catán, Big Box de Rattus, Preludio de Terraforming Mars, modo Zombis de Marvel…) y la app ajusta jugadores, duración y reglas al momento. Se guardan en la partida para el futuro ranking.
 - 🏷️ **Categorías:** Party Game, Euro, Estrategia, Cooperativo, Temático, Familiar, Abstracto, Para 2, Campaña y Filler para filtrar y encontrar el juego perfecto para cada mesa.
@@ -129,4 +130,4 @@ Consulta el archivo [LICENSE](LICENSE).
 
 ---
 
-Hecho por [@axgaldo](https://github.com/axgaldo) · Versión [v1.5.0](https://axgaldo.github.io/super-ludoteca/)
+Hecho por [@axgaldo](https://github.com/axgaldo) · Versión [v1.5.1](https://axgaldo.github.io/super-ludoteca/)

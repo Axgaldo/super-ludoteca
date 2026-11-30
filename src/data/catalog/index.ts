@@ -58,7 +58,7 @@ const TAGS: Record<string, GameTag[]> = {
   'brass-lancashire': ['euro', 'estrategia'],
 }
 
-/** Catálogo completo (44 juegos), con etiquetas y portadas de BGG. */
+/** Catálogo completo (43 juegos), con etiquetas y portadas de BGG. */
 export const CATALOG: CatalogGame[] = [...CLASICOS, ...NUEVOS].map((entry) => {
   const images = BGG_IMAGES[entry.id]
   return {
@@ -93,6 +93,7 @@ export function catalogToDraft(c: CatalogGame): GameDraft {
     setup: [...c.setup],
     turn: [...c.turn],
     endCondition: c.endCondition,
+    anytime: c.anytime,
     scoring: [...c.scoring],
     forgotten: c.forgotten.map((f) => ({ ...f })),
   }

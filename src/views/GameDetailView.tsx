@@ -237,6 +237,16 @@ export default function GameDetailView() {
         </Button>
       </div>
 
+      {game.anytime && (
+        <div className="flex items-start gap-2 rounded-2xl border border-accent/40 bg-accent-softer px-3 py-2.5">
+          <IconSparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+          <p className="text-xs leading-relaxed">
+            <span className="font-bold">Pueden pasar en cualquier momento: </span>
+            {game.anytime}
+          </p>
+        </div>
+      )}
+
       {/* Pestañas segmentadas */}
       <nav className="sticky top-14 z-30 -mx-4 bg-app/90 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex gap-1 rounded-2xl border border-line bg-card/90 p-1">
